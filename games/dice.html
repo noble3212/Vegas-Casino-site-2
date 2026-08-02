@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 Craps Dice</title>
+    <link rel="stylesheet" href="../css/vegas.css">
+    <link rel="stylesheet" href="../css/games.css">
+</head>
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-btn">← BACK TO LOBBY</a>
+        <div class="game-header"><h1>🎲 CRAPS DICE 🎲</h1></div>
+
+        <div class="craps-table">
+            <div class="dice-area">
+                <div class="dice-display">
+                    <div class="die" id="die1">⚀</div>
+                    <div class="die" id="die2">⚀</div>
+                </div>
+                <div id="dice-total" style="font-size:1.5rem;color:var(--gold);margin:10px 0"></div>
+            </div>
+
+            <div class="point-display" id="point-display" style="display:none">
+                POINT: <span id="point-value">-</span>
+            </div>
+
+            <div id="game-status" style="text-align:center;color:var(--neon-cyan);margin:10px 0;font-size:0.8rem;">
+                Place your bet and roll!
+            </div>
+
+            <div class="dice-bet-options" id="bet-options">
+                <button class="dice-bet-btn selected" data-bet="pass" onclick="Dice.setBet('pass')">PASS LINE</button>
+                <button class="dice-bet-btn" data-bet="dontpass" onclick="Dice.setBet('dontpass')">DON'T PASS</button>
+                <button class="dice-bet-btn" data-bet="field" onclick="Dice.setBet('field')">FIELD (2:1)</button>
+                <button class="dice-bet-btn" data-bet="any7" onclick="Dice.setBet('any7')">ANY 7 (4:1)</button>
+                <button class="dice-bet-btn" data-bet="hard8" onclick="Dice.setBet('hard8')">HARD 8 (9:1)</button>
+                <button class="dice-bet-btn" data-bet="hard6" onclick="Dice.setBet('hard6')">HARD 6 (9:1)</button>
+                <button class="dice-bet-btn" data-bet="hard4" onclick="Dice.setBet('hard4')">HARD 4 (7:1)</button>
+                <button class="dice-bet-btn" data-bet="hard10" onclick="Dice.setBet('hard10')">HARD 10 (7:1)</button>
+                <button class="dice-bet-btn" data-bet="big6" onclick="Dice.setBet('big6')">BIG 6 (1:1)</button>
+                <button class="dice-bet-btn" data-bet="big8" onclick="Dice.setBet('big8')">BIG 8 (1:1)</button>
+            </div>
+
+            <div class="controls">
+                <div class="bet-controls">
+                    <label>BET:</label>
+                    <input type="number" id="bet-input" value="25" min="5" max="5000" step="5">
+                </div>
+                <button class="btn btn-success" id="roll-btn" onclick="Dice.roll()">🎲 ROLL!</button>
+                <button class="btn" id="clear-btn" onclick="Dice.clearBet()">CLEAR BET</button>
+            </div>
+
+            <div class="log-area" id="log"></div>
+        </div>
+    </div>
+
+    <script src="../js/wallet.js"></script>
+    <script src="../js/dice.js"></script>
+</body>
+</html>
