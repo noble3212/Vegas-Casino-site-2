@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🃏 Blackjack</title>
+    <link rel="stylesheet" href="../css/vegas.css">
+    <link rel="stylesheet" href="../css/games.css">
+</head>
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-btn">← BACK TO LOBBY</a>
+        <div class="game-header"><h1>🃏 BLACKJACK 🃏</h1></div>
+
+        <div class="table-felt bj-table">
+            <div class="bj-hand" id="dealer-hand">
+                <div class="bj-hand-label">DEALER <span class="bj-score" id="dealer-score"></span></div>
+                <div class="bj-cards" id="dealer-cards"></div>
+            </div>
+
+            <div id="bj-result" class="bj-result"></div>
+
+            <div class="bj-hand" id="player-hand">
+                <div class="bj-hand-label">PLAYER <span class="bj-score" id="player-score"></span></div>
+                <div class="bj-cards" id="player-cards"></div>
+            </div>
+
+            <div class="controls">
+                <div class="bet-controls">
+                    <label>BET:</label>
+                    <input type="number" id="bet-input" value="25" min="5" max="5000" step="5">
+                </div>
+                <button class="btn" id="deal-btn" onclick="Blackjack.deal()">DEAL</button>
+                <button class="btn btn-success" id="hit-btn" onclick="Blackjack.hit()" style="display:none">HIT</button>
+                <button class="btn btn-danger" id="stand-btn" onclick="Blackjack.stand()" style="display:none">STAND</button>
+                <button class="btn" id="double-btn" onclick="Blackjack.doubleDown()" style="display:none">DOUBLE</button>
+                <button class="btn" id="split-btn" onclick="Blackjack.split()" style="display:none">SPLIT</button>
+            </div>
+
+            <div class="log-area" id="log"></div>
+        </div>
+    </div>
+
+    <script src="../js/wallet.js"></script>
+    <script src="../js/blackjack.js"></script>
+</body>
+</html>

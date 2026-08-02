@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🂡 Video Poker</title>
+    <link rel="stylesheet" href="../css/vegas.css">
+    <link rel="stylesheet" href="../css/games.css">
+</head>
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-btn">← BACK TO LOBBY</a>
+        <div class="game-header"><h1>🂡 VIDEO POKER 🂡</h1></div>
+
+        <div class="table-felt poker-table">
+            <div class="poker-hand" id="hand"></div>
+
+            <div class="poker-result" id="poker-result"></div>
+
+            <div class="controls">
+                <div class="bet-controls">
+                    <label>BET:</label>
+                    <input type="number" id="bet-input" value="25" min="5" max="500" step="5">
+                </div>
+                <button class="btn" id="deal-btn" onclick="Poker.deal()">DEAL</button>
+                <button class="btn btn-success" id="draw-btn" onclick="Poker.draw()" style="display:none">DRAW</button>
+            </div>
+
+            <div style="text-align:center;color:#888;font-size:0.65rem;margin:10px 0">
+                Click cards to HOLD, then DRAW
+            </div>
+
+            <div class="poker-paytable" id="paytable"></div>
+
+            <div class="log-area" id="log"></div>
+        </div>
+    </div>
+
+    <script src="../js/wallet.js"></script>
+    <script src="../js/poker.js"></script>
+</body>
+</html>
