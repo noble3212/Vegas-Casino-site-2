@@ -5,6 +5,9 @@ const Slots = (() => {
     const ROWS = 3;
     const VISIBLE = ROWS;
 
+    const JACKPOT_SYM = '💰';
+    const JACKPOT_WEIGHT = 1;
+
     const PAYTABLE = [
         { sym: '7️⃣',   pays: [0,0,0,50,200,1000] },
         { sym: '💎',   pays: [0,0,0,40,150,750] },
@@ -18,9 +21,18 @@ const Slots = (() => {
     ];
 
     const WILD = '🃏';
-    const SCATTER = '💰';
+    const SCATTER = '✨';
     const BONUS = '🎯';
     const WILD_SUBS = [WILD, '7️⃣', '💎', '⭐'];
+
+    // Jackpot system
+    const JACKPOT = {
+        mini: { amount: 500, trigger: 3 },
+        major: { amount: 5000, trigger: 4 },
+        grand: { amount: 10000, trigger: 5 }
+    };
+    let grandJackpot = JACKPOT.grand.amount;
+    const JACKPOT_GROWTH = 0.001; // 0.1% of each bet
 
     let grid = [];
     let spinning = false;
@@ -28,14 +40,17 @@ const Slots = (() => {
     let freeSpinMult = 1;
     let totalWon = 0;
 
+    const allSymbols = [...SYMBOLS, JACKPOT_SYM];
+    const allWeights = [...WEIGHTS, JACKPOT_WEIGHT];
+
     function weightedRandom() {
-        const total = WEIGHTS.reduce((a,b) => a+b, 0);
+        const total = allWeights.reduce((a,b) => a+b, 0);
         let r = Math.random() * total;
-        for (let i = 0; i < SYMBOLS.length; i++) {
-            r -= WEIGHTS[i];
-            if (r <= 0) return SYMBOLS[i];
+        for (let i = 0; i < allSymbols.length; i++) {
+            r -= allWeights[i];
+            if (r <= 0) return allSymbols[i];
         }
-        return SYMBOLS[0];
+        return allSymbols[0];
     }
 
     function generateGrid() {
@@ -53,11 +68,6 @@ const Slots = (() => {
 
     function getSymbolAt(reel, row) {
         return grid[reel] ? grid[reel][row] : null;
-    }
-
-    function substitute(sym) {
-        if (WILD_SUBS.includes(sym)) return sym;
-        return sym;
     }
 
     function evaluatePaylines(lines) {
@@ -96,7 +106,7 @@ const Slots = (() => {
 
         for (let i = 0; i < symbols.length; i++) {
             const s = symbols[i];
-            if (s === SCATTER || s === BONUS) continue;
+            if (s === SCATTER || s === BONUS || s === JACKPOT_SYM) continue;
             if (s === WILD) {
                 if (!first) continue;
                 count++;
@@ -123,77 +133,69 @@ const Slots = (() => {
         return { win: false };
     }
 
-    function countScatters() {
+    function countSymbol(sym) {
         let count = 0;
         for (let r = 0; r < REELS; r++)
             for (let row = 0; row < ROWS; row++)
-                if (grid[r][row] === SCATTER) count++;
+                if (grid[r][row] === sym) count++;
         return count;
     }
 
-    function countBonuses() {
-        let count = 0;
-        for (let r = 0; r < REELS; r++)
-            for (let row = 0; row < ROWS; row++)
-                if (grid[r][row] === BONUS) count++;
-        return count;
+    function countScatters() { return countSymbol(SCATTER); }
+    function countBonuses() { return countSymbol(BONUS); }
+    function countJackpots() { return countSymbol(JACKPOT_SYM); }
+
+    function checkJackpot(jackpotCount, totalBet) {
+        if (jackpotCount >= JACKPOT.grand.trigger) {
+            const win = grandJackpot;
+            grandJackpot = JACKPOT.grand.amount;
+            Wallet.add(win);
+            Wallet.playSound('jackpot');
+            showJackpotBanner('GRAND JACKPOT', win);
+            log(`🎰 GRAND JACKPOT! $${win.toLocaleString()}!`, 'win');
+            return true;
+        }
+        if (jackpotCount >= JACKPOT.major.trigger) {
+            const win = JACKPOT.major.amount;
+            Wallet.add(win);
+            Wallet.playSound('jackpot');
+            showJackpotBanner('MAJOR JACKPOT', win);
+            log(`🎰 MAJOR JACKPOT! $${win.toLocaleString()}!`, 'win');
+            return true;
+        }
+        if (jackpotCount >= JACKPOT.mini.trigger) {
+            const win = JACKPOT.mini.amount;
+            Wallet.add(win);
+            Wallet.playSound('chip');
+            showJackpotBanner('MINI JACKPOT', win);
+            log(`🎰 MINI JACKPOT! $${win}!`, 'win');
+            return true;
+        }
+        return false;
+    }
+
+    function showJackpotBanner(name, amount) {
+        const banner = document.getElementById('bonus-banner');
+        banner.innerHTML = `🎰 ${name}! $${amount.toLocaleString()} 🎰`;
+        banner.style.display = 'block';
+        banner.style.background = 'linear-gradient(135deg, #ffd700, #ff6600)';
+        setTimeout(() => { banner.style.display = 'none'; }, 5000);
     }
 
     function generateLinePatterns(count) {
         const patterns = [];
-        const mid = 1;
         const allPatterns = [
-            [1,1,1,1,1],
-            [0,0,0,0,0],
-            [2,2,2,2,2],
-            [0,1,2,1,0],
-            [2,1,0,1,2],
-            [0,0,1,2,2],
-            [2,2,1,0,0],
-            [1,0,0,0,1],
-            [1,2,2,2,1],
-            [0,1,1,1,0],
-            [2,1,1,1,2],
-            [1,0,1,0,1],
-            [1,2,1,2,1],
-            [0,0,0,1,2],
-            [2,1,0,0,0],
-            [0,2,2,2,0],
-            [2,0,0,0,2],
-            [0,1,0,1,0],
-            [2,1,2,1,2],
-            [1,1,0,1,1],
-            [1,1,2,1,1],
-            [0,2,0,2,0],
-            [2,0,2,0,2],
-            [1,0,2,0,1],
-            [1,2,0,2,1],
-            [0,1,2,1,0],
-            [2,1,0,1,2],
-            [0,2,1,2,0],
-            [2,0,1,0,2],
-            [1,0,1,2,1],
-            [1,2,1,0,1],
-            [0,0,1,0,0],
-            [2,2,1,2,2],
-            [1,1,0,0,0],
-            [1,1,2,2,2],
-            [0,0,2,0,0],
-            [2,2,0,2,2],
-            [0,2,2,0,0],
-            [2,0,0,2,2],
-            [0,0,2,2,0],
-            [2,2,0,0,2],
-            [1,0,0,1,1],
-            [1,2,2,1,1],
-            [1,1,0,2,1],
-            [1,1,2,0,1],
-            [0,1,1,1,0],
-            [2,1,1,1,2],
-            [0,2,0,0,0],
-            [2,0,2,2,2],
+            [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+            [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0],
+            [2,1,1,1,2],[1,0,1,0,1],[1,2,1,2,1],[0,0,0,1,2],[2,1,0,0,0],
+            [0,2,2,2,0],[2,0,0,0,2],[0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],
+            [1,1,2,1,1],[0,2,0,2,0],[2,0,2,0,2],[1,0,2,0,1],[1,2,0,2,1],
+            [0,1,2,1,0],[2,1,0,1,2],[0,2,1,2,0],[2,0,1,0,2],[1,0,1,2,1],
+            [1,2,1,0,1],[0,0,1,0,0],[2,2,1,2,2],[1,1,0,0,0],[1,1,2,2,2],
+            [0,0,2,0,0],[2,2,0,2,2],[0,2,2,0,0],[2,0,0,2,2],[0,0,2,2,0],
+            [2,2,0,0,2],[1,0,0,1,1],[1,2,2,1,1],[1,1,0,2,1],[1,1,2,0,1],
+            [0,1,1,1,0],[2,1,1,1,2],[0,2,0,0,0],[2,0,2,2,2],
         ];
-
         for (let i = 0; i < Math.min(count, allPatterns.length); i++) {
             patterns.push(allPatterns[i]);
         }
@@ -289,6 +291,13 @@ const Slots = (() => {
         document.getElementById('current-lines').textContent = lines;
         document.getElementById('total-bet').textContent = bet * lines;
         document.getElementById('bonus-cost').textContent = bet * lines * 25;
+        updateJackpotDisplay();
+    }
+
+    function updateJackpotDisplay() {
+        document.getElementById('jackpot-mini').textContent = JACKPOT.mini.amount.toLocaleString();
+        document.getElementById('jackpot-major').textContent = JACKPOT.major.amount.toLocaleString();
+        document.getElementById('jackpot-grand').textContent = grandJackpot.toLocaleString();
     }
 
     function showPaytable() {
@@ -296,9 +305,10 @@ const Slots = (() => {
         for (const p of PAYTABLE) {
             html += `<tr><td>${p.sym}</td><td>${p.pays[3]}</td><td>${p.pays[4]}</td><td>${p.pays[5]}</td></tr>`;
         }
-        html += `<tr><td>${WILD} (Wild)</td><td colspan="3">Substitutes any except Scatter/Bonus</td></tr>`;
+        html += `<tr><td>${WILD} (Wild)</td><td colspan="3">Substitutes any except Scatter/Bonus/Jackpot</td></tr>`;
         html += `<tr><td>${SCATTER} (Scatter)</td><td colspan="3">3+ triggers Free Spins (any position)</td></tr>`;
         html += `<tr><td>${BONUS}</td><td colspan="3">3+ triggers Bonus Game</td></tr>`;
+        html += `<tr><td>${JACKPOT_SYM} (Jackpot)</td><td colspan="3">3=Mini $500, 4=Major $5K, 5=Grand</td></tr>`;
         html += '</table>';
         document.getElementById('paytable').innerHTML = html;
     }
@@ -321,6 +331,8 @@ const Slots = (() => {
 
         if (freeSpins <= 0) {
             Wallet.subtract(totalBet);
+            // Grow grand jackpot
+            grandJackpot += Math.floor(totalBet * JACKPOT_GROWTH);
         } else {
             freeSpins--;
             document.getElementById('free-spins-count').textContent = freeSpins;
@@ -338,11 +350,17 @@ const Slots = (() => {
             const result = evaluatePaylines(lines);
             const scatters = countScatters();
             const bonuses = countBonuses();
+            const jackpots = countJackpots();
 
             let winAmount = result.totalWin * freeSpinMult;
 
+            // Check jackpots first
+            const jackpotHit = checkJackpot(jackpots, totalBet);
+
             if (result.totalWin > 0) {
                 Wallet.add(winAmount);
+                Wallet.addWin(winAmount);
+                Wallet.playSound('win');
                 log(`Line wins: $${winAmount} (${freeSpinMult > 1 ? freeSpinMult + 'x mult! ' : ''}${result.paylines.length} lines hit)`, 'win');
                 for (const pl of result.paylines) {
                     log(`  Line ${pl.line}: ${pl.symbol} x${pl.count} = $${pl.win}`, 'win');
@@ -370,11 +388,13 @@ const Slots = (() => {
                 winEl.style.display = 'block';
             }
 
-            if (result.totalWin === 0 && scatters < 3 && bonuses < 3) {
+            if (result.totalWin === 0 && scatters < 3 && bonuses < 3 && !jackpotHit) {
                 log('No win', 'loss');
+                Wallet.playSound('lose');
             }
 
             totalWon += winAmount;
+            updateJackpotDisplay();
             spinning = false;
             document.getElementById('spin-btn').disabled = false;
             Wallet.updateDisplay();
@@ -387,6 +407,8 @@ const Slots = (() => {
         const mult = scatterCount >= 5 ? 500 : scatterCount >= 4 ? 100 : 50;
         const bonusWin = bet * lines * mult;
         Wallet.add(bonusWin);
+        Wallet.addWin(bonusWin);
+        Wallet.playSound('win');
         log(`BONUS GAME! ${scatterCount}x ${BONUS} = $${bonusWin}!`, 'win');
         showBonusBanner(`BONUS WIN: $${bonusWin.toLocaleString()}!`);
     }

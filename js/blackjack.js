@@ -116,6 +116,7 @@ const Blackjack = (() => {
         bet = parseInt(document.getElementById('bet-input').value) || 25;
         if (bet > Wallet.get()) {
             log('Insufficient balance!', 'loss');
+            if (Wallet.get() < 5) showBrokeOverlay();
             return;
         }
 
@@ -135,6 +136,7 @@ const Blackjack = (() => {
         dealerHand.push(draw(), draw());
 
         document.getElementById('bj-result').textContent = '';
+        document.getElementById('broke-overlay').style.display = 'none';
         log(`Deal: $${bet}`, 'info');
 
         renderHands(true);
@@ -155,6 +157,17 @@ const Blackjack = (() => {
         }
 
         showButtons('playing');
+    }
+
+    function showBrokeOverlay() {
+        document.getElementById('broke-overlay').style.display = 'flex';
+    }
+
+    function resetBalance() {
+        Wallet.reset();
+        Wallet.updateDisplay();
+        document.getElementById('broke-overlay').style.display = 'none';
+        log('Balance reset to $10,000!', 'win');
     }
 
     function hit() {
@@ -327,7 +340,7 @@ const Blackjack = (() => {
         createShoe();
     }
 
-    return { deal, hit, stand, doubleDown, split, init };
+    return { deal, hit, stand, doubleDown, split, resetBalance, init };
 })();
 
 Blackjack.init();
