@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <parameter name="description" content="Craps dice game">
+    <title>🎲 Craps</title>
+    <link rel="stylesheet" href="../css/vegas.css">
+    <link rel="stylesheet" href="../css/games.css">
+</head>
+<body>
+    <div class="game-container">
+        <a href="../index.html" class="back-btn">← BACK TO LOBBY</a>
+        <div class="game-header"><h1>🎲 CRAPS 🎲</h1></div>
+
+        <div class="table-felt craps-table">
+            <div id="craps-phase" class="craps-phase">COME OUT ROLL</div>
+            <div id="craps-point" class="craps-point"></div>
+
+            <div class="dice-display">
+                <div class="die" id="die1">⚀</div>
+                <div class="die" id="die2">⚀</div>
+            </div>
+
+            <div id="craps-result" class="bj-result"></div>
+
+            <div id="broke-overlay" class="broke-overlay" style="display:none">
+                <div class="broke-box">
+                    <h2>YOU'RE BROKE!</h2>
+                    <p>Reset your balance to keep playing?</p>
+                    <button class="btn" onclick="Craps.resetBalance()">RESET $10,000</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="bet-controls">
+                    <label>BET:</label>
+                    <input type="number" id="bet-input" value="25" min="5" max="5000" step="5">
+                </div>
+                <button class="btn btn-success" id="roll-btn" onclick="Craps.roll()">ROLL</button>
+            </div>
+
+            <div class="craps-bets-info">
+                <div class="craps-bet-info">
+                    <span class="craps-bet-label">PASS LINE</span>
+                    <span class="craps-bet-desc">Win on 7/11 (come out) or point (point phase)</span>
+                </div>
+                <div class="craps-bet-info">
+                    <span class="craps-bet-label">DON'T PASS</span>
+                    <span class="craps-bet-desc">Win on 2/3/12 (come out) or 7 before point</span>
+                </div>
+            </div>
+
+            <div class="log-area" id="log"></div>
+        </div>
+    </div>
+
+    <script src="../js/wallet.js"></script>
+    <script src="../js/craps.js"></script>
+</body>
+</html>

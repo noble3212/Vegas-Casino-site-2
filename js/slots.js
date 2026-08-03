@@ -1,6 +1,6 @@
 const Slots = (() => {
     const SYMBOLS = ['🍒','🍋','🍊','🍇','💎','7️⃣','🔔','⭐',' BAR'];
-    const WEIGHTS = [25, 20, 18, 15, 10, 7, 5, 4, 3];
+    const WEIGHTS = [20, 18, 16, 14, 12, 10, 8, 6, 5];
     const REELS = 5;
     const ROWS = 3;
     const VISIBLE = ROWS;
@@ -9,15 +9,15 @@ const Slots = (() => {
     const JACKPOT_WEIGHT = 1;
 
     const PAYTABLE = [
-        { sym: '7️⃣',   pays: [0,0,0,50,200,1000] },
-        { sym: '💎',   pays: [0,0,0,40,150,750] },
-        { sym: '⭐',   pays: [0,0,0,30,100,500] },
-        { sym: '🔔',   pays: [0,0,0,25,75,300] },
-        { sym: '🍇',   pays: [0,0,5,20,50,200] },
-        { sym: '🍊',   pays: [0,0,5,15,40,150] },
-        { sym: '🍋',   pays: [0,0,5,10,30,100] },
-        { sym: '🍒',   pays: [0,0,3,8,25,75] },
-        { sym: ' BAR', pays: [0,0,2,5,15,50] },
+        { sym: '7️⃣',   pays: [0,0,0,75,300,1500] },
+        { sym: '💎',   pays: [0,0,0,60,250,1000] },
+        { sym: '⭐',   pays: [0,0,0,50,150,750] },
+        { sym: '🔔',   pays: [0,0,0,40,120,500] },
+        { sym: '🍇',   pays: [0,0,10,30,80,300] },
+        { sym: '🍊',   pays: [0,0,8,25,60,250] },
+        { sym: '🍋',   pays: [0,0,6,20,50,200] },
+        { sym: '🍒',   pays: [0,0,5,15,40,150] },
+        { sym: ' BAR', pays: [0,0,3,10,30,100] },
     ];
 
     const WILD = '🃏';
@@ -108,13 +108,12 @@ const Slots = (() => {
             const s = symbols[i];
             if (s === SCATTER || s === BONUS || s === JACKPOT_SYM) continue;
             if (s === WILD) {
-                if (!first) continue;
                 count++;
                 continue;
             }
             if (!first) {
                 first = s;
-                count = 1;
+                count++;
             } else if (s === first) {
                 count++;
             } else {
@@ -370,11 +369,11 @@ const Slots = (() => {
             if (scatters >= 3) {
                 const fs = scatters === 3 ? 10 : scatters === 4 ? 15 : 25;
                 freeSpins += fs;
-                freeSpinMult = Math.max(freeSpinMult, scatters >= 5 ? 3 : scatters >= 4 ? 2 : 1);
+                freeSpinMult = Math.max(freeSpinMult, scatters >= 5 ? 4 : scatters >= 4 ? 3 : 2);
                 document.getElementById('free-spins-banner').style.display = 'block';
                 document.getElementById('free-spins-count').textContent = freeSpins;
                 document.getElementById('free-spins-mult').textContent = freeSpinMult;
-                log(`SCATTER! ${scatters}x ${SCATTER} - ${fs} Free Spins!`, 'win');
+                log(`SCATTER! ${scatters}x ${SCATTER} - ${fs} Free Spins at ${freeSpinMult}x!`, 'win');
                 showBonusBanner(`FREE SPINS! ${fs} spins at ${freeSpinMult}x!`);
             }
 
@@ -391,6 +390,7 @@ const Slots = (() => {
             if (result.totalWin === 0 && scatters < 3 && bonuses < 3 && !jackpotHit) {
                 log('No win', 'loss');
                 Wallet.playSound('lose');
+                Wallet.addLoss(totalBet);
             }
 
             totalWon += winAmount;

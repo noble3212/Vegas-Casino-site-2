@@ -86,6 +86,35 @@ body {
     text-shadow: 0 0 10px var(--gold);
 }
 
+.balance-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    text-align: center;
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #0a0a1aee, #1a1a2eee);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 15px rgba(255,215,0,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.balance-bar-label {
+    font-size: 0.7rem;
+    color: #aaa;
+    letter-spacing: 2px;
+}
+
+.balance-bar-amount {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 8px var(--gold);
+}
+
 .btn {
     background: linear-gradient(135deg, var(--gold), #cc9900);
     color: #000;

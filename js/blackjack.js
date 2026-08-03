@@ -77,7 +77,8 @@ const Blackjack = (() => {
 
         dc.innerHTML = dealerHand.map((c, i) => cardHTML(c, hideDealer && i === 0)).join('');
 
-        const hand = playerHands[currentHand];
+        const handIdx = Math.min(currentHand, playerHands.length - 1);
+        const hand = playerHands[handIdx];
         pc.innerHTML = hand.map(c => cardHTML(c, false)).join('');
 
         if (hideDealer) {
@@ -251,11 +252,13 @@ const Blackjack = (() => {
         log(`Dealer stands at ${dv}${dealerBust ? ' (BUST)' : ''}`, dealerBust ? 'win' : '');
 
         let totalPayout = 0;
+        let totalBet = 0;
         let results = [];
 
         for (let i = 0; i < playerHands.length; i++) {
             const pv = handValue(playerHands[i]);
             const b = bets[i];
+            totalBet += b;
             let result, payout;
 
             if (pv > 21) {
@@ -283,9 +286,11 @@ const Blackjack = (() => {
         }
 
         if (totalPayout > 0) Wallet.add(totalPayout);
+        const net = totalPayout - totalBet;
+        if (net > 0) Wallet.addWin(net);
+        else if (net < 0) Wallet.addLoss(Math.abs(net));
         Wallet.updateDisplay();
 
-        const net = totalPayout - bets.reduce((a,b) => a+b, 0);
         for (const r of results) log(r, net >= 0 ? 'win' : 'loss');
 
         let resultText;
@@ -325,6 +330,9 @@ const Blackjack = (() => {
         }
 
         if (payout > 0) Wallet.add(payout);
+        const net = payout - b;
+        if (net > 0) Wallet.addWin(net);
+        else if (net < 0) Wallet.addLoss(Math.abs(net));
         Wallet.updateDisplay();
 
         const resultEl = document.getElementById('bj-result');

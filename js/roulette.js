@@ -10,6 +10,8 @@ const Roulette = (() => {
     let bets = [];
     let spinning = false;
     let history = [];
+    let lastBets = [];
+    let favoriteBets = JSON.parse(localStorage.getItem('roulette_favorites') || '[]');
 
     function getColor(num) {
         if (num === 0 || num === '00') return 'green';
@@ -166,6 +168,8 @@ const Roulette = (() => {
             document.getElementById('last-number').textContent = result;
             document.getElementById('last-number').className = `last-number ${getColor(result)}`;
 
+            // Save last bets for repeat
+            lastBets = bets.map(b => ({ ...b }));
             bets = [];
             Wallet.updateDisplay();
             spinning = false;
@@ -186,11 +190,57 @@ const Roulette = (() => {
         logEl.insertBefore(div, logEl.firstChild);
     }
 
+    function repeatLast() {
+        if (spinning || lastBets.length === 0) return;
+        let totalNeeded = 0;
+        for (const b of lastBets) totalNeeded += b.amount;
+        if (Wallet.get() < totalNeeded) {
+            log('Insufficient balance for repeat bet!', 'loss');
+            return;
+        }
+        for (const b of lastBets) {
+            bets.push({ ...b });
+            Wallet.subtract(b.amount);
+        }
+        Wallet.updateDisplay();
+        log(`Repeated ${lastBets.length} bets ($${totalNeeded})`, 'info');
+    }
+
+    function saveFavorite() {
+        if (bets.length === 0) {
+            log('Place bets first to save!', 'loss');
+            return;
+        }
+        favoriteBets = bets.map(b => ({ ...b }));
+        localStorage.setItem('roulette_favorites', JSON.stringify(favoriteBets));
+        log(`Saved ${bets.length} bets as favorite`, 'win');
+    }
+
+    function loadFavorite() {
+        if (spinning || favoriteBets.length === 0) {
+            log('No favorite bets saved!', 'loss');
+            return;
+        }
+        let totalNeeded = 0;
+        for (const b of favoriteBets) totalNeeded += b.amount;
+        if (Wallet.get() < totalNeeded) {
+            log('Insufficient balance for favorite bets!', 'loss');
+            return;
+        }
+        clearBets();
+        for (const b of favoriteBets) {
+            bets.push({ ...b });
+            Wallet.subtract(b.amount);
+        }
+        Wallet.updateDisplay();
+        log(`Loaded ${favoriteBets.length} favorite bets ($${totalNeeded})`, 'info');
+    }
+
     function init() {
         buildGrid();
     }
 
-    return { placeBet, clearBets, spin, init };
+    return { placeBet, clearBets, spin, repeatLast, saveFavorite, loadFavorite, init };
 })();
 
 Roulette.init();

@@ -8,20 +8,38 @@ const Wallet = {
 
     get() {
         const v = localStorage.getItem(this.KEY);
-        return v ? parseInt(v, 10) : this.DEFAULT;
+        if (v === null) return this.DEFAULT;
+        const n = Number(v);
+        return isNaN(n) ? this.DEFAULT : Math.max(0, Math.floor(n));
     },
 
     set(amount) {
-        localStorage.setItem(this.KEY, Math.max(0, amount));
+        amount = Math.max(0, Math.floor(amount));
+        localStorage.setItem(this.KEY, amount);
         this.updateDisplay();
     },
 
     add(amount) { this.set(this.get() + amount); },
     subtract(amount) { this.set(this.get() - amount); },
 
+    formatAmount(n) {
+        if (n === undefined || n === null || isNaN(n)) return '$0';
+        if (n < 1000) return '$' + Math.floor(n);
+        if (n < 1e6) return '$' + (n / 1e3).toFixed(2) + 'K';
+        if (n < 1e9) return '$' + (n / 1e6).toFixed(2) + 'M';
+        if (n < 1e12) return '$' + (n / 1e9).toFixed(2) + 'B';
+        if (n < 1e15) return '$' + (n / 1e12).toFixed(2) + 'T';
+        if (n < 1e18) return '$' + (n / 1e15).toFixed(2) + 'Qa';
+        return '$' + (n / 1e18).toFixed(2) + 'Qi';
+    },
+
     updateDisplay() {
-        const el = document.getElementById('balance');
-        if (el) el.textContent = '$' + this.get().toLocaleString();
+        const bal = this.get();
+        const formatted = this.formatAmount(bal);
+        document.querySelectorAll('.wallet-amount, #balance, .balance-bar-amount').forEach(el => {
+            if (el) el.textContent = formatted;
+        });
+        document.title = formatted + ' - Vegas Casino';
     },
 
     reset() {
@@ -127,6 +145,15 @@ const Wallet = {
 
     init() {
         this.updateDisplay();
+
+        const gameContainer = document.querySelector('.game-container');
+        if (gameContainer) {
+            const bar = document.createElement('div');
+            bar.className = 'balance-bar';
+            bar.innerHTML = `<span class="balance-bar-label">BALANCE:</span><span class="balance-bar-amount" id="balance">${this.formatAmount(this.get())}</span>`;
+            gameContainer.prepend(bar);
+        }
+
         const resetBtn = document.getElementById('reset-balance');
         if (resetBtn) resetBtn.addEventListener('click', () => this.reset());
 
